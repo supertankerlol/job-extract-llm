@@ -71,3 +71,35 @@ def test_label_commands(good):
     assert lab["experience_years_min"] == 1.5
     with pytest.raises(ValueError):
         apply_command(good, "company=ACME")
+
+
+def test_kaggle_loader_reads_csv_and_samples(tmp_path):
+    import csv
+
+    from jobx.load_kaggle_hh import load
+
+    path = tmp_path / "IT_vacancies_full.csv"
+    with path.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(
+            ["Ids", "Employer", "Name", "From", "To", "Experience", "Keys", "Description", "Area"]
+        )
+        for i in range(10):
+            w.writerow(
+                [
+                    i,
+                    "ACME",
+                    f"Python Dev {i}",
+                    "100000",
+                    "",
+                    "between1And3",
+                    "['Python']",
+                    f"<p>Нужен Python {i}</p>",
+                    "Москва",
+                ]
+            )
+        w.writerow([99, "ACME", "Empty", "", "", "", "", "", ""])  # no description: dropped
+    rows = load(str(path), n=5)
+    assert len(rows) == 5 and all(r["id"].startswith("hh21-") for r in rows)
+    assert rows[0]["text"].startswith("Python Dev") and "<p>" not in rows[0]["text"]
+    assert rows == load(str(path), n=5)  # reproducible

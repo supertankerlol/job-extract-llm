@@ -3,7 +3,9 @@
 Kaggle gives a free NVIDIA T4 (16 GB) with a weekly GPU quota. You need a phone-verified
 account to turn on GPU and internet.
 
-Notebook settings: **Accelerator → GPU T4 x1**, **Internet → On**.
+Notebook settings: **Accelerator → GPU T4 x1**, **Internet → On**, and
+**Add Input → "HH.ru IT vacancies"** (the data source; hh.ru closed its open API in 2026).
+The ready notebook is `notebooks/kaggle_stage1.ipynb`: File → Import Notebook.
 
 Use two separate notebooks. vLLM and the training stack pin different library versions, and
 mixing them in one environment often breaks one of them.
@@ -22,17 +24,17 @@ Files move between them through Kaggle Datasets, or you can download them and up
 ```python
 !git clone https://github.com/supertankerlol/job-extract-llm.git
 %cd job-extract-llm
-!pip install -q vllm -e .
+!pip install -q vllm -e ".[dev]"
 ```
 
-### 2. Collect postings (~15–20 min)
+### 2. Load postings (~1 min)
 
 ```python
-!python -m jobx.collect_hh --email YOUR_EMAIL --max-per-query 150
+!python -m jobx.load_kaggle_hh --n 2500
 !python -m jobx.data --n-gold 200
 ```
 
-This gives about 2,000+ unique postings: 200 for the gold set, the rest for training.
+This samples 2,500 postings: 200 for the gold set, the rest for training.
 
 ### 3. Start the teacher model in the background
 

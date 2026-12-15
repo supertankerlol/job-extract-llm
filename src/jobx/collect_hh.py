@@ -1,8 +1,9 @@
-"""Download IT job postings for Kazakhstan from the public hh.ru API.
+"""Download IT job postings for Kazakhstan from the hh.ru API.
 
-Run it on your own machine or in Kaggle with internet on:
+hh.ru closed anonymous access to /vacancies in 2026: requests now need an application
+token from https://dev.hh.ru (set HH_TOKEN). Without one, use jobx.load_kaggle_hh.
 
-    python -m jobx.collect_hh --email you@example.com --max-per-query 300
+    HH_TOKEN=... python -m jobx.collect_hh --email you@example.com --max-per-query 300
 
 Respect hh.ru's API terms: keep the request rate low and use the data for research only.
 The raw data stays in data/ and is not committed to git.
@@ -12,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -50,6 +52,9 @@ class HHClient:
     def __init__(self, email: str, delay_s: float = 0.35, timeout_s: float = 20.0) -> None:
         agent = f"job-extract-llm/0.1 ({email})"
         self.headers = {"User-Agent": agent, "HH-User-Agent": agent}
+        token = os.environ.get("HH_TOKEN")
+        if token:
+            self.headers["Authorization"] = f"Bearer {token}"
         self.delay_s = delay_s
         self.timeout_s = timeout_s
 
@@ -66,8 +71,8 @@ class HHClient:
             except urllib.error.HTTPError as e:
                 if e.code == 403:
                     sys.exit(
-                        "hh.ru returned 403. The API may now need an app token or a captcha "
-                        "check; open the URL in a browser to see the reason:\n" + url
+                        "hh.ru returned 403: the vacancy API needs an application token "
+                        "(set HH_TOKEN). Without one, use: python -m jobx.load_kaggle_hh"
                     )
                 if e.code in (429, 500, 502, 503) and attempt < retries - 1:
                     time.sleep(2 ** (attempt + 1))

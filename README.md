@@ -1,6 +1,6 @@
 # job-extract-llm
 
-Structured extraction from Kazakhstan job postings with **open-weight LLMs**: a 7B teacher
+Structured extraction from Russian-language IT job postings (hh.ru) with **open-weight LLMs**: a 7B teacher
 served with **vLLM**, a 1.5B student distilled with **QLoRA**, and **evals** on a
 human-checked gold set that show where the small model matches the large one and where it
 does not.
@@ -13,7 +13,7 @@ fraction of the GPU cost, and can we *prove* it rather than eyeball it?
 
 ## Results
 
-Gold set: 200 postings from hh.kz, labelled by the teacher and then checked and corrected
+Gold set: 200 postings from hh.ru, labelled by the teacher and then checked and corrected
 by hand. 95% confidence intervals come from a bootstrap over postings.
 
 | Model | Prompt | overall | core_exact | skills F1 | valid JSON | throughput on T4 |
@@ -28,7 +28,7 @@ by hand. 95% confidence intervals come from a bootstrap over postings.
 
 ```mermaid
 flowchart LR
-    A[hh.kz API] -->|collect_hh| B[postings JSONL]
+    A[hh.ru postings, Kaggle snapshot] -->|load_kaggle_hh| B[postings JSONL]
     B -->|data: dedupe + split| C[gold candidates]
     B --> D[train pool]
     C -->|teacher 7B on vLLM| E[draft labels]
@@ -72,7 +72,8 @@ flowchart LR
 src/jobx/
   schema.py       output schema (pydantic) + response_format for the server
   prompts.py      system prompt, few-shot example, message builder (versioned)
-  collect_hh.py   download postings from the public hh.ru API
+  load_kaggle_hh.py  sample postings from the public Kaggle hh.ru dataset
+  collect_hh.py   download fresh postings from the hh.ru API (needs an app token)
   data.py         HTML cleanup, JSONL IO, dedupe, reproducible gold/train split
   harness.py      async extraction client: structured output, retries, repair, checkpoints
   label.py        terminal tool to check and fix gold labels
@@ -103,5 +104,9 @@ The full run on a GPU is in [docs/KAGGLE.md](docs/KAGGLE.md).
 
 ## Data
 
-Postings come from the public hh.ru API and are used for research only. Raw data is not
-committed; run `collect_hh` to rebuild it.
+hh.ru closed anonymous access to its vacancy API in 2026, so the project samples 2,500
+postings from the public Kaggle dataset
+[HH.ru IT vacancies](https://www.kaggle.com/datasets/vyacheslavpanteleev1/hhru-it-vacancies-from-20211025-to-20211202)
+(47k IT postings, Moscow and Saint Petersburg, Oct–Dec 2021). `collect_hh` still works for
+fresh data with an application token from dev.hh.ru (`HH_TOKEN`). Raw data is used for
+research only and is not committed.
