@@ -1,0 +1,40 @@
+[project]
+name = "jobx"
+version = "0.1.0"
+description = "Structured extraction from job postings with open-weight LLMs: vLLM serving, QLoRA distillation and evals."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.6",
+    "openai>=1.40",
+]
+
+[project.optional-dependencies]
+train = [
+    "torch",
+    "transformers>=4.56",
+    "datasets",
+    "peft>=0.12",
+    "trl>=0.20",
+    "bitsandbytes",
+    "accelerate",
+]
+dev = ["pytest", "pytest-asyncio", "ruff"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

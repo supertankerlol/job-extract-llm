@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# data and model artefacts stay local (hh.ru content and large files)
+data/*
+!data/.gitkeep
+!data/sample/
+runs/
+outputs/
+wandb/
